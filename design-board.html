@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nuvo — Health App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html, body { margin: 0; padding: 0; background: #f0eee9; }
+    * { box-sizing: border-box; }
+
+    /* —— Craft pass (Apple-grade polish) —— */
+    /* machined, stable numerals so live values don't jitter */
+    #root, #root * { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+    #root { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+
+    /* quiet, contained scrolling — no scrollbar chrome */
+    .nv-scroll { overscroll-behavior: contain; scrollbar-width: none; }
+    .nv-scroll::-webkit-scrollbar { display: none; }
+
+    /* content springs in on every screen / overlay change */
+    @keyframes nvIn { from { opacity: 0; transform: translateY(10px) scale(0.994); } to { opacity: 1; transform: none; } }
+    .nv-screen { animation: nvIn .42s cubic-bezier(.22,.61,.36,1) both; }
+
+    /* tactile press — everything yields slightly to touch */
+    #root button { transition: transform .12s cubic-bezier(.22,.61,.36,1), filter .15s; -webkit-tap-highlight-color: transparent; }
+    #root button:active { transform: scale(.965); }
+    [style*="cursor: pointer"], [style*="cursor:pointer"] { transition: transform .13s cubic-bezier(.22,.61,.36,1); -webkit-tap-highlight-color: transparent; }
+    [style*="cursor: pointer"]:active, [style*="cursor:pointer"]:active { transform: scale(.985); }
+
+    /* visible keyboard focus (only for keyboard users, not mouse taps) */
+    #root button:focus-visible, #root [role="button"]:focus-visible, #root input:focus-visible, #root a:focus-visible { outline: 2px solid #5dff9b; outline-offset: 2px; border-radius: 10px; }
+    #root :focus:not(:focus-visible) { outline: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nv-screen { animation: none; }
+      #root button:active, [style*="cursor: pointer"]:active { transform: none; }
+    }
+
+    /* goal-completion burst + toast feedback */
+    @keyframes nvburst { from { transform: translate(0,0) scale(1); opacity: 1; } to { transform: translate(var(--dx,0), var(--dy,0)) scale(0.4); opacity: 0; } }
+    @keyframes nvtoast { from { transform: translateX(-50%) translateY(8px); opacity: 0; } to { transform: translateX(-50%) translateY(0); opacity: 1; } }
+    /* stress detail modal */
+    @keyframes nvfade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes nvmodal { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes nvword { from { opacity: 0; transform: translateY(8px) scale(.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes nvbreath { 0%,100% { transform: scale(1); opacity: .5; } 50% { transform: scale(1.18); opacity: .14; } }
+    @keyframes nvsheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  </style>
+  <template id="__bundler_thumbnail">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="100" fill="#06130d"/>
+      <text x="50" y="44" font-family="sans-serif" font-weight="800" font-size="15" fill="#5dff9b" text-anchor="middle">nuvo</text>
+      <text x="50" y="68" font-family="sans-serif" font-weight="800" font-size="22" fill="#eafff2" text-anchor="middle">82</text>
+    </svg>
+  </template>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script src="data.js"></script>
+  <script src="helpers.js"></script>
+  <!-- Nuvo analytics engine — computes live values from (simulated) watch data -->
+  <script src="engine.js"></script>
+  <script src="engine-bridge.js"></script>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="nuvo-ui.jsx"></script>
+  <script type="text/babel" src="nuvo-tiers.jsx"></script>
+  <script type="text/babel" src="nuvo-screens.jsx"></script>
+  <script type="text/babel" src="nuvo-body.jsx"></script>
+  <script type="text/babel" src="nuvo-body-detail.jsx"></script>
+  <script type="text/babel" src="nuvo-fuel.jsx"></script>
+  <script type="text/babel" src="nuvo-metrics.jsx"></script>
+  <script type="text/babel" src="nuvo-extra.jsx"></script>
+  <script type="text/babel" src="nuvo-me.jsx"></script>
+  <script type="text/babel" src="nuvo-vbt.jsx"></script>
+  <script type="text/babel" src="nuvo-train.jsx"></script>
+  <script type="text/babel" src="nuvo-assistant.jsx"></script>
+  <script type="text/babel" src="nuvo-activity.jsx"></script>
+  <script type="text/babel" src="nuvo-app.jsx"></script>
+
+  <script type="text/babel">
+    const { DesignCanvas, DCSection, DCArtboard, NuvoHealthApp } = window;
+    const W = 390, Ht = 844;
+
+    function App() {
+      return (
+        <DesignCanvas>
+          <DCSection id="nuvo" title="Nuvo — your health, predicted"
+            subtitle="A full clickable flow. Tap the bottom tabs, the home tiles, the Train goals, and the sleep stages. Open a phone fullscreen with ⤢ to click through it end to end.">
+            <DCArtboard id="home" label="Home — daily read + metric tiles" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="home" />
+            </DCArtboard>
+            <DCArtboard id="body" label="Body — strain · recovery · stress · zones" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="body" />
+            </DCArtboard>
+            <DCArtboard id="fuel" label="Fuel — photo + voice food log, fiber & gut" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="fuel" />
+            </DCArtboard>
+            <DCArtboard id="sleep" label="Sleep — hypnogram + stages" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="home" initialOverlay={{ type: 'metric', key: 'sleep' }} />
+            </DCArtboard>
+            <DCArtboard id="hr" label="Heart rate — 24h + trends" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="home" initialOverlay={{ type: 'metric', key: 'hr' }} />
+            </DCArtboard>
+            <DCArtboard id="train" label="Train — goal modes + recovery-gated loads" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="train" />
+            </DCArtboard>
+            <DCArtboard id="blood" label="Markers — dashboard (status + ideal-range bars)" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="blood" />
+            </DCArtboard>
+            <DCArtboard id="forecast" label="Marker forecast — activity → prediction" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="blood" initialOverlay={{ type: 'biomarker', name: 'Vitamin D' }} />
+            </DCArtboard>
+            <DCArtboard id="sun" label="Sun → Vitamin D — indoor vs outdoor, decoded" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="fuel" initialOverlay={{ type: 'vitd' }} />
+            </DCArtboard>
+            <DCArtboard id="plan" label="Plan — doctor's prescriptions tracked" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="plan" />
+            </DCArtboard>
+            <DCArtboard id="me" label="Profile — records + appointments" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="me" />
+            </DCArtboard>
+            <DCArtboard id="account" label="Account — membership · payments · profile" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="me" initialOverlay={{ type: 'account' }} />
+            </DCArtboard>
+            <DCArtboard id="plans" label="Plans — Base · Pro · Pro Max, switch live" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="me" initialOverlay={{ type: 'plans' }} />
+            </DCArtboard>
+            <DCArtboard id="upgrade" label="Upgrade — unlock a Pro Max feature" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="me" initialOverlay={{ type: 'upgrade', feature: 'vbt' }} />
+            </DCArtboard>
+            <DCArtboard id="devices" label="Devices — band battery + sync" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="me" initialOverlay={{ type: 'devices' }} />
+            </DCArtboard>
+            <DCArtboard id="appsettings" label="App settings — appearance + notifications" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="me" initialOverlay={{ type: 'appsettings' }} />
+            </DCArtboard>
+            <DCArtboard id="vbt" label="Beta — Velocity-Based Training (1RM)" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="me" initialOverlay={{ type: 'vbt' }} />
+            </DCArtboard>
+            <DCArtboard id="appt" label="Log a doctor visit" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="me" initialOverlay={{ type: 'appointment' }} />
+            </DCArtboard>
+            <DCArtboard id="report" label="6-month report — share with doctor" width={W} height={Ht}>
+              <NuvoHealthApp initialScreen="me" initialOverlay={{ type: 'report' }} />
+            </DCArtboard>
+          </DCSection>
+        </DesignCanvas>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
